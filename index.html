@@ -1,178 +1,326 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Predator's Path — Event Planner</title>
-  <style>
-    :root{ --bg:#0e0f13; --card:#161922; --muted:#8b93a7; --txt:#e7ecf3; --accent:#ff4444; --warn:#ffb86b; }
-    *{box-sizing:border-box}
-    body{margin:0;background:#0b0c10;color:var(--txt);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
-    header{position:sticky;top:0;z-index:10;background:rgba(14,15,19,.7);backdrop-filter:blur(8px);border-bottom:1px solid #222834}
-    .wrap{max-width:1000px;margin:0 auto;padding:18px}
-    h1{margin:0;font-size:22px;letter-spacing:.2px;color:var(--accent)}
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Anniversary Path — Coins Planner</title>
 
-    .summary{display:grid;gap:12px;grid-template-columns:2fr 1fr 1fr 1fr;align-items:stretch;margin:14px 0}
-    .card{background:var(--card);border:1px solid #232835;border-radius:16px;padding:14px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-    .card h3{margin:0 0 8px 0;font-weight:600;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
-    .card .value{font-size:28px;font-weight:800}
-    .value small{font-weight:600;color:var(--muted);font-size:13px}
-    .progress{height:12px;background:#0f1320;border:1px solid #273047;border-radius:999px;overflow:hidden}
-    .progress > div{height:100%;background:linear-gradient(90deg,#ff4444,#ff8800);width:0%;transition:width .25s ease}
+<style>
+:root{
+--bg:#0b0f17;--panel:#121a27;--panel2:#0f1622;--text:#e7eefc;--muted:#9fb0cc;
+--line:#203048;--good:#34d399;--warn:#fbbf24;
+}
 
-    .controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
-    .controls input[type="number"], .controls select{background:#0f1320;border:1px solid #273047;border-radius:10px;color:var(--txt);padding:10px 12px;width:100%}
-    label span{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+*{box-sizing:border-box}
 
-    .section{margin:20px 0}
-    .panel{background:var(--card);border:1px solid #232835;border-radius:16px;padding:16px}
-    .panel h3{margin:0 0 12px 0;font-size:16px;color:var(--accent)}
+body{
+margin:0;
+font-family:system-ui,-apple-system,Segoe UI,Roboto;
+background:radial-gradient(1200px 700px at 20% 0%, #12213b 0%, var(--bg) 55%) fixed;
+color:var(--text);
+}
 
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-    .muted{color:var(--muted);font-size:12px}
-    input[readonly]{background:#1a1d28;color:#b8bccf;border:1px solid #273047}
+.wrap{max-width:980px;margin:22px auto;padding:0 16px}
 
-    @media (max-width:900px){ .summary{grid-template-columns:1fr 1fr} .controls{grid-template-columns:1fr} .grid2,.grid3{grid-template-columns:1fr} }
-  </style>
+.card{
+background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+border:1px solid rgba(125,211,252,.12);
+border-radius:16px;
+padding:14px;
+margin-bottom:14px;
+}
+
+h1{margin:0 0 8px;font-size:22px}
+
+.sub{margin:0 0 16px;color:var(--muted);font-size:13px}
+
+.row{display:grid;gap:10px}
+
+@media(min-width:700px){
+.row.two{grid-template-columns:1fr 1fr}
+.row.three{grid-template-columns:1fr 1fr 1fr}
+}
+
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+
+input,select{
+width:100%;
+padding:10px;
+border-radius:12px;
+border:1px solid rgba(159,176,204,.25);
+background:#0b1220;
+color:var(--text);
+}
+
+input[readonly]{
+background:rgba(255,255,255,.04);
+cursor:not-allowed;
+}
+
+.big{font-size:30px;font-weight:900}
+
+.hr{height:1px;background:var(--line);margin:12px 0}
+
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.box{
+border:1px solid rgba(159,176,204,.18);
+background:rgba(7,11,18,.35);
+border-radius:14px;
+padding:10px;
+}
+
+.box .v{font-size:16px;font-weight:700}
+
+.good{color:var(--good)}
+.warn{color:var(--warn)}
+
+</style>
 </head>
+
 <body>
-  <header>
-    <div class="wrap">
-      <h1>Predator's Path — Event Planner</h1>
-      <div class="summary">
-        <div class="card">
-          <h3>Goal</h3>
-          <div>
-            <select id="goalSelect" style="width:100%">
-              <option value="96750">96,750 — Predator 5★ Soul</option>
-              <option value="96750">96,750 — Eternal Soulstone</option>
-            </select>
-          </div>
-          <div class="muted">Or override with a custom target below.</div>
-        </div>
-        <div class="card">
-          <h3>Coins Needed</h3>
-          <div class="value"><span id="pointsNeeded">96,750</span></div>
-          <div class="progress" style="margin-top:8px"><div id="progressBar"></div></div>
-        </div>
-        <div class="card">
-          <h3>Coins Planned</h3>
-          <div class="value" id="currentPoints">0</div>
-        </div>
-        <div class="card">
-          <h3>Remaining</h3>
-          <div class="value" id="remainingPoints">96,750</div>
-        </div>
-      </div>
 
-      <div class="controls">
-        <label>
-          <span>Custom Target (optional)</span>
-          <input type="number" id="targetInput" placeholder="e.g., 96750" min="0" />
-        </label>
-        <label>
-          <span>Current Coins Already Earned</span>
-          <input type="number" id="alreadyCoins" placeholder="e.g., 4000" min="0" />
-        </label>
-      </div>
-    </div>
-  </header>
+<div class="wrap">
 
-  <main class="wrap">
-    <div class="section panel">
-      <h3>Energy Plan</h3>
-      <div class="grid3">
-        <label>
-          <span>10 Hard — Energy Planned</span>
-          <input type="number" id="energy10H" min="0" placeholder="e.g., 5000" />
-        </label>
-        <label>
-          <span>Coins per Energy (10H)</span>
-          <input type="text" id="cpe10H" value="1.92 × Energy" readonly />
-        </label>
-        <label>
-          <span>Subtotal Coins (10H)</span>
-          <input type="text" id="coins10H" value="0 × 1.92 = 0" readonly />
-        </label>
-      </div>
-      <div class="grid3" style="margin-top:10px">
-        <label>
-          <span>20 Normal — Energy Planned</span>
-          <input type="number" id="energy20N" min="0" placeholder="e.g., 5000" />
-        </label>
-        <label>
-          <span>Coins per Energy (20N)</span>
-          <input type="text" id="cpe20N" value="2.16 × Energy" readonly />
-        </label>
-        <label>
-          <span>Subtotal Coins (20N)</span>
-          <input type="text" id="coins20N" value="0 × 2.16 = 0" readonly />
-        </label>
-      </div>
-      <p class="muted" style="margin-top:8px">Multipliers use standard dungeon drop-rate math.</p>
-    </div>
+<h1>Anniversary Path — Coins Planner</h1>
+<p class="sub">Estimate how many Coins you will earn from energy farming and shard pulls.</p>
 
-    <div class="section panel">
-      <h3>Shards You Plan to Open</h3>
-      <div class="grid2">
-        <label>
-          <span>Mystery Shards ×</span>
-          <input type="number" id="mysteryQty" min="0" placeholder="0" />
-        </label>
-        <label>
-          <span>Ancient Shards ×</span>
-          <input type="number" id="ancientQty" min="0" placeholder="0" />
-        </label>
-      </div>
-      <div class="grid2" style="margin-top:10px">
-        <label>
-          <span>Void Shards ×</span>
-          <input type="number" id="voidQty" min="0" placeholder="0" />
-        </label>
-        <label>
-          <span>Primal Shards ×</span>
-          <input type="number" id="primalQty" min="0" placeholder="0" />
-        </label>
-      </div>
-      <div class="grid2" style="margin-top:10px">
-        <label>
-          <span>Sacred Shards ×</span>
-          <input type="number" id="sacredQty" min="0" placeholder="0" />
-        </label>
-        <div></div>
-      </div>
-      <p class="muted">Shard values: Mystery 3 • Ancient 300 • Void 750 • Primal 1,800 • Sacred 4,500.</p>
-    </div>
+<div class="card">
 
-    <div class="section panel">
-      <h3>Milestones</h3>
-      <div id="milestones"></div>
-    </div>
-  </main>
+<h3>Goal</h3>
 
-  <script>
-    const $ = (s,c=document)=>c.querySelector(s);
-    const num = v => Number(v||0) || 0;
-    const fmt = n => n.toLocaleString(undefined,{maximumFractionDigits:0});
+<select id="goal">
+<option value="76500">25 Fragments (76,500)</option>
+<option value="78000">1 Soul (78,000)</option>
+<option value="128000">Both Souls (128,000)</option>
+<option value="186500">Souls + 25 Frags (186,500)</option>
+</select>
 
-    const MILESTONES = [
-      { name: 'Predator 5★ Soul', pts: 96750 },
-      { name: 'Eternal Soulstone', pts: 96750 },
-    ];
+</div>
 
-    const SHARD_POINTS = { mystery:3, ancient:300, void:750, primal:1800, sacred:4500 };
-    const CPE_10H = 1.92;
-    const CPE_20N = 2.16;
 
-    const els = {
-      goalSelect: $('#goalSelect'),
-      pointsNeeded: $('#pointsNeeded'),
-      currentPoints: $('#currentPoints'),
-      remainingPoints: $('#remainingPoints'),
-      progressBar: $('#progressBar'),
-      targetInput: $('#targetInput'),
-      alreadyCoins: $('#alreadyCoins'),
-      energy10H: $('#energy10H'), coins10H: $('#coins10H'),
-      energy20N: $('#energy20N'), coins20N: $('#coins20N'),
-      mysteryQty: $('#mysteryQty'), ancientQty: $('#ancientQty'), voidQty: $('#voidQty'), primalQty
+<div class="card">
+
+<h3>Energy Plan</h3>
+
+<div class="row three">
+
+<div>
+<label>Stage</label>
+<select id="stage">
+<option value="10H">Stage 10H</option>
+<option value="20">Stage 20</option>
+</select>
+</div>
+
+<div>
+<label>Energy per run</label>
+<input id="energyPerRun" readonly>
+</div>
+
+<div>
+<label>Total Energy</label>
+<input id="energyTotal" type="number" value="0">
+</div>
+
+</div>
+
+<div class="row three" style="margin-top:10px">
+
+<div>
+<label>Runs</label>
+<input id="runs" readonly>
+</div>
+
+<div>
+<label>Avg Coins / Run</label>
+<input id="avgRun" readonly>
+</div>
+
+<div>
+<label>Coins from Energy</label>
+<input id="energyCoins" readonly>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Shard Plan</h3>
+
+<div class="row three">
+
+<div>
+<label>Mystery (3)</label>
+<input id="mystery" type="number" value="0">
+</div>
+
+<div>
+<label>Ancient (300)</label>
+<input id="ancient" type="number" value="0">
+</div>
+
+<div>
+<label>Void (750)</label>
+<input id="void" type="number" value="0">
+</div>
+
+<div>
+<label>Primal (1800)</label>
+<input id="primal" type="number" value="0">
+</div>
+
+<div>
+<label>Sacred (4500)</label>
+<input id="sacred" type="number" value="0">
+</div>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h3>Results</h3>
+
+<div>
+<div>Total Coins</div>
+<div id="totalCoins" class="big">0</div>
+</div>
+
+<div class="hr"></div>
+
+<div class="kpi">
+
+<div class="box">
+<div>Coins from Energy</div>
+<div id="coinsEnergy" class="v">0</div>
+</div>
+
+<div class="box">
+<div>Coins from Shards</div>
+<div id="coinsShards" class="v">0</div>
+</div>
+
+</div>
+
+<div class="hr"></div>
+
+<div class="kpi">
+
+<div class="box">
+<div>Goal</div>
+<div id="goalOut" class="v">0</div>
+</div>
+
+<div class="box">
+<div>Over / Under</div>
+<div id="deltaOut" class="v">0</div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+const SHARD_POINTS={
+mystery:3,
+ancient:300,
+void:750,
+primal:1800,
+sacred:4500
+};
+
+const GEAR_POINTS={
+r6:{myth:64,leg:51,epic:43,rare:38},
+r5:{myth:51,leg:38,epic:31,rare:26}
+};
+
+const DROPS={
+"10H":{
+energy:20,
+rank:{r5:0.68,r6:0.32},
+rarity:{rare:0.45,epic:0.32,leg:0.18,myth:0.05}
+},
+"20":{
+energy:16,
+rank:{r5:0.73,r6:0.27},
+rarity:{rare:0.675,epic:0.25,leg:0.075,myth:0}
+}
+};
+
+function expected(rank,r){
+return r.rare*GEAR_POINTS[rank].rare+
+r.epic*GEAR_POINTS[rank].epic+
+r.leg*GEAR_POINTS[rank].leg+
+r.myth*GEAR_POINTS[rank].myth;
+}
+
+function avgRun(stage){
+const d=DROPS[stage];
+return d.rank.r5*expected("r5",d.rarity)+
+d.rank.r6*expected("r6",d.rarity);
+}
+
+function update(){
+
+const stage=document.getElementById("stage").value;
+const d=DROPS[stage];
+
+document.getElementById("energyPerRun").value=d.energy;
+
+const energy=Number(document.getElementById("energyTotal").value)||0;
+
+const runs=Math.floor(energy/d.energy);
+
+document.getElementById("runs").value=runs;
+
+const avg=avgRun(stage);
+
+document.getElementById("avgRun").value=Math.round(avg*100)/100;
+
+const energyCoins=runs*avg;
+
+document.getElementById("energyCoins").value=Math.round(energyCoins);
+
+document.getElementById("coinsEnergy").textContent=Math.round(energyCoins);
+
+const shardCoins=
+(Number(mystery.value)||0)*SHARD_POINTS.mystery+
+(Number(ancient.value)||0)*SHARD_POINTS.ancient+
+(Number(void.value)||0)*SHARD_POINTS.void+
+(Number(primal.value)||0)*SHARD_POINTS.primal+
+(Number(sacred.value)||0)*SHARD_POINTS.sacred;
+
+document.getElementById("coinsShards").textContent=shardCoins;
+
+const total=energyCoins+shardCoins;
+
+document.getElementById("totalCoins").textContent=Math.round(total);
+
+const goal=Number(document.getElementById("goal").value);
+
+document.getElementById("goalOut").textContent=goal;
+
+const delta=Math.round(total-goal);
+
+document.getElementById("deltaOut").textContent=delta;
+
+}
+
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",update));
+
+update();
+
+</script>
+
+</body>
+</html>
